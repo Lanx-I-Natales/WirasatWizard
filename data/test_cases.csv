@@ -1,0 +1,22 @@
+id,description,heirs,expected,source_note
+T01,Wife + son + father + mother,wife:1;son:1;father:1;mother:1,wife:1/8;son:13/24;father:1/6;mother:1/6,Basic residuary case
+T02,Husband + 2 full sisters (Awl),husband:1;full_sister:2,husband:3/7;full_sister:4/7,Awl 6->7
+T03,Husband + father + mother (Umariyyatayn),husband:1;father:1;mother:1,husband:1/2;mother:1/6;father:1/3,Mother 1/3 of remainder
+T04,Daughter + mother (Radd),daughter:1;mother:1,daughter:3/4;mother:1/4,Radd 4/6 -> 1
+T05,Son + daughter (2:1),son:1;daughter:1,son:2/3;daughter:1/3,2:1 rule
+T06,Son + full brother,son:1;full_brother:1,son:1,Brother blocked by son
+T07,Wife + father + mother + 2 daughters (Minbariyya),wife:1;father:1;mother:1;daughter:2,wife:1/9;father:4/27;mother:4/27;daughter:16/27,Awl 24->27
+T08,Husband + mother + 2 uterine brothers + full brother (Mushtaraka - Hanafi),husband:1;mother:1;uterine_brother:2;full_brother:1,husband:1/2;mother:1/6;uterine_brother:1/3,Full brother gets nothing under Hanafi
+T09,Daughter + son's daughter + full sister,daughter:1;son_daughter:1;full_sister:1,daughter:1/2;son_daughter:1/6;full_sister:1/3,Sister as asaba ma'a al-ghayr
+T10,Mother + 2 full brothers,mother:1;full_brother:2,mother:1/6;full_brother:5/6,Siblings reduce mother to 1/6
+T11,Wife + 3 daughters (Radd with spouse),wife:1;daughter:3,wife:1/8;daughter:7/8,Spouse excluded from Radd
+T12,Father + mother,father:1;mother:1,father:2/3;mother:1/3,No spouse so normal 1/3
+T13,Grandfather + full brother (Hanafi),grandfather:1;full_brother:1,grandfather:1,Grandfather blocks siblings in Hanafi
+T14,Husband + mother + full sister (Awl),husband:1;mother:1;full_sister:1,husband:3/8;mother:1/4;full_sister:3/8,Awl 8
+T15,Full sister + consanguine sister (Radd),full_sister:1;consanguine_sister:1,full_sister:3/4;consanguine_sister:1/4,1/2 + 1/6 then Radd
+T16,Husband + daughter + father + mother (Awl),husband:1;daughter:1;father:1;mother:1,husband:3/13;daughter:6/13;father:2/13;mother:2/13,Awl 12->13
+T17,Daughter + son's son + son's daughter,daughter:1;son_son:1;son_daughter:1,daughter:1/2;son_son:1/3;son_daughter:1/6,Grandchildren share residue 2:1
+T18,Wife + full brother,wife:1;full_brother:1,wife:1/4;full_brother:3/4,Simple
+T19,Mother + both grandmothers,mother:1;grandmother_paternal:1;grandmother_maternal:1,mother:1,Mother blocks grandmothers; Radd
+T20,Father + daughter,father:1;daughter:1,father:1/2;daughter:1/2,Father gets 1/6 + residue
+T21,Only wife (remainder unallocated),wife:1,wife:1/4,Out-of-scope remainder
