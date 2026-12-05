@@ -1,0 +1,99 @@
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--weight-medium);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+.main {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-6) var(--space-16);
+}
+
+.workspace {
+  padding-top: var(--space-10);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.workspace:focus {
+  box-shadow: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: var(--inputs-width) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Inputs stay in view while the results column scrolls. */
+.inputs {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+}
+
+.paneSwitch {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .main {
+    padding: 0 var(--space-4) var(--space-12);
+  }
+
+  .workspace {
+    padding-top: var(--space-6);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inputs {
+    position: static;
+  }
+
+  .grid[data-pane='inputs'] .results,
+  .grid[data-pane='results'] .inputs {
+    display: none;
+  }
+
+  .paneSwitch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-sunken);
+  }
+
+  .paneButton {
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  .paneButton[aria-pressed='true'] {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-xs);
+  }
+}
