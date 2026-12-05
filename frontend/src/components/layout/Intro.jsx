@@ -10,7 +10,7 @@ const POINTS = [
 /** Opening band: what the tool does, in one glance. */
 export function Intro() {
   return (
-    <section className={styles.intro} aria-labelledby="intro-title">
+    <section className={styles.intro} aria-labelledby="intro-title" data-print="hide">
       <div className={styles.inner}>
         <p className={styles.eyebrow}>Faraid · Hanafi school</p>
         <h1 id="intro-title" className={styles.title}>

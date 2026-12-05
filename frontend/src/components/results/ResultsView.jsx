@@ -23,7 +23,7 @@ const FLAG_LABEL = {
 }
 
 /** The right-hand panel: empty, loading, error or the distribution itself. */
-export function ResultsView({ result, hasEstate, hasInputErrors }) {
+export function ResultsView({ result, hasEstate, hasInputErrors, actions, comparison, printSummary }) {
   const { status, data, error, retry } = result
 
   if (hasInputErrors) {
@@ -36,7 +36,16 @@ export function ResultsView({ result, hasEstate, hasInputErrors }) {
   if (status === 'idle') return <ResultsEmpty />
   if (status === 'error') return <ResultError error={error} retry={retry} />
   if (!data) return <ResultsSkeleton />
-  return <Distribution data={data} hasEstate={hasEstate} updating={status === 'loading'} />
+  return (
+    <Distribution
+      data={data}
+      hasEstate={hasEstate}
+      updating={status === 'loading'}
+      actions={actions}
+      comparison={comparison}
+      printSummary={printSummary}
+    />
+  )
 }
 
 function ResultError({ error, retry }) {
@@ -76,7 +85,7 @@ function ResultsSkeleton() {
   )
 }
 
-function Distribution({ data, hasEstate, updating }) {
+function Distribution({ data, hasEstate, updating, actions, comparison, printSummary }) {
   const inheriting = data.heirs.filter((h) => h.share.numerator > 0)
   const excluded = data.heirs.filter((h) => h.share.numerator === 0)
   const hasUnallocated = data.unallocated_share.numerator > 0
@@ -104,13 +113,15 @@ function Distribution({ data, hasEstate, updating }) {
 
   return (
     <div className={`${styles.result} ${updating ? styles.updating : ''}`}>
+      {printSummary}
       <div className={styles.topline}>
         <span className={styles.mode}>
           <Scale aria-hidden="true" size={16} />
           {data.mode_label}
         </span>
-        <span className={styles.status} role="status">{updating ? 'Updating…' : 'Up to date'}</span>
+        <span className={styles.status} role="status" data-print="hide">{updating ? 'Updating…' : 'Up to date'}</span>
       </div>
+      {actions}
 
       {hasEstate && (
         <section className={styles.hero} aria-label="Estate summary">
@@ -137,6 +148,8 @@ function Distribution({ data, hasEstate, updating }) {
           ))}
         </div>
       )}
+
+      {comparison}
 
       <section aria-labelledby="who-title">
         <h3 id="who-title" className={styles.sectionTitle}>Who receives what</h3>

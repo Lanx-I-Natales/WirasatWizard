@@ -16,7 +16,7 @@ export function Workspace({ inputs, results, resultsCount = null }) {
 
   return (
     <section id="workspace" className={styles.workspace} aria-label="Calculator" tabIndex={-1}>
-      <div className={styles.paneSwitch} role="group" aria-label="Show">
+      <div className={styles.paneSwitch} role="group" aria-label="Show" data-print="hide">
         {panes.map(([key, label]) => (
           <button
             key={key}
@@ -30,9 +30,10 @@ export function Workspace({ inputs, results, resultsCount = null }) {
         ))}
       </div>
 
-      <div className={styles.grid} data-pane={pane}>
+      <div className={styles.grid} data-pane={pane} data-print="stack">
         <Panel
           className={styles.inputs}
+          data-print="hide"
           icon={Users}
           eyebrow="Step 1"
           title="Estate and family"
@@ -43,6 +44,7 @@ export function Workspace({ inputs, results, resultsCount = null }) {
 
         <Panel
           className={styles.results}
+          data-print="full"
           icon={ChartPie}
           eyebrow="Step 2"
           title="Distribution"

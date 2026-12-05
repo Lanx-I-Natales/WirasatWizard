@@ -10,8 +10,23 @@ export function groupDigits(digits) {
 
 /** API amount ("1234567.50") -> "Rs 1,234,567.50" */
 export function formatRupees(amount) {
-  const [whole, paisa = '00'] = String(amount).split('.')
-  return `Rs ${groupDigits(whole)}.${paisa}`
+  const [whole, paisa = ''] = String(amount).split('.')
+  return `Rs ${groupDigits(whole)}.${(paisa + '00').slice(0, 2)}`
+}
+
+/** "1234.50" -> 123450n (whole paisa), exact, for comparing two API amounts. */
+export function toPaisa(amount) {
+  const [whole, paisa = ''] = String(amount).split('.')
+  return BigInt(whole) * 100n + BigInt((paisa + '00').slice(0, 2))
+}
+
+/** 12500n -> "+ Rs 125.00", -12500n -> "− Rs 125.00" */
+export function formatPaisaChange(paisa) {
+  const sign = paisa < 0n ? '−' : '+'
+  const abs = paisa < 0n ? -paisa : paisa
+  const whole = (abs / 100n).toString()
+  const rest = (abs % 100n).toString().padStart(2, '0')
+  return `${sign} Rs ${groupDigits(whole)}.${rest}`
 }
 
 /**

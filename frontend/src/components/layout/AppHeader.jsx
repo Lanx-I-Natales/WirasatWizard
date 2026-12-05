@@ -10,7 +10,7 @@ const STATUS_TEXT = {
 /** Top bar: brand on the left, live backend status on the right. */
 export function AppHeader({ status, version }) {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-print="hide">
       <div className={styles.inner}>
         <a href="/" className={styles.brand} aria-label="WirasatWizard home">
           <BrandMark size={34} />

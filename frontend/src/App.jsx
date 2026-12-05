@@ -16,7 +16,7 @@ export default function App() {
 
   let workspace
   if (backend.status === 'ready') {
-    workspace = <Calculator meta={backend.meta} />
+    workspace = <Calculator meta={backend.meta} version={backend.version} />
   } else {
     const inputs =
       backend.status === 'loading' ? (

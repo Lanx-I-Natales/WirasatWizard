@@ -16,3 +16,18 @@
   display: flex;
   gap: var(--space-1);
 }
+
+.compareError {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.compareError svg {
+  flex: none;
+  margin-top: 2px;
+}
