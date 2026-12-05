@@ -221,3 +221,4 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+printf '\n# virtual environments with any suffix\n.venv*/\nvenv*/\n' >> .gitignore

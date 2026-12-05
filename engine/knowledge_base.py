@@ -9,11 +9,14 @@ Three rule families:
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from fractions import Fraction as F
 from typing import Callable, Union
 
-Cond = Callable[["Facts"], bool]  # noqa: F821
+from .heirs import HEIRS, Facts
+
+Cond = Callable[[Facts], bool]
 
 
 @dataclass(frozen=True)
@@ -61,7 +64,7 @@ BLOCK_RULES: list[BlockRule] = []
 def _block(heirs, blocker_label, cond, source=HANAFI):
     for h in heirs:
         BLOCK_RULES.append(BlockRule(
-            id=f"HAJB_{h.upper()}_BY_{blocker_label.upper().replace(' ', '_')}",
+            id=f"HAJB_{h.upper()}_BY_{re.sub(r'[^A-Z0-9]+', '_', blocker_label.upper()).strip('_')}",
             heir=h, condition=cond,
             reason=f"Blocked (hajb) by {blocker_label}.", source=source))
 
@@ -106,6 +109,19 @@ _ut = ["uterine_brother", "uterine_sister"]
 _block(_ut, "a descendant of the deceased", lambda f: f.has_desc())
 _block(_ut, "the father", _FATHER)
 _block(_ut, "the paternal grandfather", _GRANDFATHER)
+
+# extended male residuaries (nephews, uncles, cousins), nearest first
+EXTENDED_ASABA = ["full_nephew", "consanguine_nephew", "full_uncle",
+                  "consanguine_uncle", "full_cousin", "consanguine_cousin"]
+_block(EXTENDED_ASABA, "a nearer male residuary (son, son's son, father, grandfather or brother)",
+       lambda f: any(f.a(h) > 0 for h in ("son", "son_son", "father", "grandfather",
+                                          "full_brother", "consanguine_brother")))
+_block(EXTENDED_ASABA, "a sister inheriting as residuary with daughters",
+       lambda f: (f.a("full_sister") > 0 or f.a("consanguine_sister") > 0) and f.has_female_desc())
+for _i, _h in enumerate(EXTENDED_ASABA):
+    for _nearer in EXTENDED_ASABA[:_i]:
+        _block([_h], HEIRS[_nearer][0].lower().replace("(s)", ""),
+               lambda f, _n=_nearer: f.a(_n) > 0)
 
 # ---------------------------------------------------------------- FIXED SHARES
 # ORDER MATTERS: spouse rules first (Umariyyatayn needs the spouse share).
@@ -221,3 +237,8 @@ ASABA_RULES: list[AsabaRule] = [
               lambda f: f.a("consanguine_brother") > 0 or f.has_female_desc(),
               "Consanguine sister is residuary (with a consanguine brother 2:1, or with daughters).", Q4176),
 ]
+
+for _tier, _h in enumerate(EXTENDED_ASABA, start=6):
+    ASABA_RULES.append(AsabaRule(
+        f"ASABA_{_h.upper()}", _h, _tier, 2, lambda f: True,
+        f"{HEIRS[_h][0]} is a residuary heir because no nearer male relative survives.", HANAFI))

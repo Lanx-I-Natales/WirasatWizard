@@ -1,17 +1,17 @@
-"""Inference engine: forward chaining over the knowledge base.
-
-Pipeline:  estate -> blocking (to a fixed point) -> fixed shares -> residuary -> Awl / Radd -> amounts
-"""
 from __future__ import annotations
-
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from .heirs import HEIRS, Case, Facts, Reason, to_money
+from .heirs import HEIRS, MODES, Case, Facts, Reason, to_money
 from .knowledge_base import ASABA_RULES, BLOCK_RULES, FIXED_RULES
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
+MFLO_SRC = "Muslim Family Laws Ordinance 1961, s.4 (Pakistan)"
+
+
+class EngineError(RuntimeError):
+    """The rules produced shares that do not add up. This is a bug, never a user error."""
 
 
 @dataclass
@@ -38,22 +38,48 @@ class Distribution:
     notes: list[str]            # special-case flags (Awl, Radd, Umariyyatayn, ...)
     trace: list[str]            # forward-chaining log (which rules fired, in order)
     unallocated: Fraction = ZERO
+    mode: str = "hanafi"
+
+
+def check_total(shares, unallocated: Fraction) -> None:
+    """Every case must hand out exactly the whole estate (shares + any unallocated part)."""
+    total = sum(shares, ZERO) + unallocated
+    if total != ONE:
+        raise EngineError(f"Internal error: shares add up to {total}, not 1. "
+                          "Please report this case.")
 
 
 def distribute(case: Case) -> Distribution:
     case.validate()
-    facts = Facts(counts={k: v for k, v in case.heirs.items() if v > 0})
+    counts = {k: v for k, v in case.heirs.items() if v > 0}
     trace: list[str] = []
     notes: list[str] = []
 
+    # MFLO s.4: a predeceased son/daughter with living children counts as alive.
+    for p in case.predeceased:
+        counts[p.gender] = counts.get(p.gender, 0) + 1
+    if case.predeceased:
+        notes.append("MFLO 1961 s.4 applied: each predeceased son or daughter was treated as "
+                     "alive, and their children share what that parent would have received.")
+        trace.append(f"[MFLO] {len(case.predeceased)} predeceased child(ren) counted as alive")
+    facts = Facts(counts=counts)
+
     # ---- 1. Money side ------------------------------------------------
-    estate, funeral, debts, will = (to_money(x) for x in
-                                    (case.estate, case.funeral, case.debts, case.will))
-    net = max(ZERO, estate - funeral - debts)
+    estate, funeral, debts, will, will_to_heir = (to_money(x) for x in (
+        case.estate, case.funeral, case.debts, case.will, case.will_to_heir))
+    net = estate - funeral - debts
+    if net < 0:
+        notes.append("Funeral costs and debts are larger than the estate, so nothing is left "
+                     "for the will or the heirs.")
+        net = ZERO
     will_applied = min(will, net / 3)
     if will > will_applied:
         notes.append("Will exceeds 1/3 of the net estate, so it was capped at 1/3 "
                      "(more is valid only with the consent of all heirs).")
+    if will_to_heir > 0:
+        notes.append(f"Bequest to an heir (Rs. {float(will_to_heir):,.0f}) was NOT applied: under "
+                     "Hanafi law it is valid only if all the other heirs consent after the death. "
+                     "If they consent, settle it separately from this calculation.")
     distributable = net - will_applied
     trace.append(f"Estate {estate} - funeral {funeral} - debts {debts} = net {net}; "
                  f"will applied {will_applied}; distributable {distributable}")
@@ -94,7 +120,7 @@ def distribute(case: Case) -> Distribution:
                 facts.reasons[r.heir].append(Reason(r.id, r.reason, r.source))
                 facts.residue[r.heir] = residue * r.weight * facts.a(r.heir) / units
                 trace.append(f"[ASABA] {r.id}: {r.heir} = {facts.residue[r.heir]}")
-        if residue == 0:
+        if residue <= 0:
             notes.append("Fixed shares exhausted the estate, so the residuary heirs receive nothing.")
         break  # only the nearest tier inherits the residue
 
@@ -121,11 +147,21 @@ def distribute(case: Case) -> Distribution:
                             "in proportion to their shares.", "Hanafi fiqh"))
             notes.append("Radd applied: surplus returned to non-spouse fixed-share heirs.")
             trace.append(f"[RADD] surplus {residue} redistributed")
+        elif spouse_keys and case.spouse_takes_remainder:
+            h = spouse_keys[0]
+            facts.fixed[h] += residue
+            facts.reasons[h].append(Reason(
+                "RADD_SPOUSE", "No other heir exists, so the remainder was returned to the "
+                               "spouse (radd to the spouse, as held by later Hanafi jurists).",
+                "Later Hanafi fatwa (verify reference, e.g. Radd al-Muhtar)"))
+            notes.append("Only a spouse survives: the remainder was given to the spouse, as chosen.")
+            trace.append(f"[RADD_SPOUSE] surplus {residue} returned to {h}")
         else:
             unallocated = residue
             notes.append("Only a spouse survives and no other heir exists: the remainder is not "
-                         "allocated by this system (dhawu al-arham / state; some later Hanafi "
-                         "jurists return it to the spouse). Consult a scholar.")
+                         "allocated (it would go to distant relatives or the state). Many later "
+                         "Hanafi jurists return it to the spouse; choose that option to apply it. "
+                         "Consult a scholar.")
 
     # ---- 6. Build results ---------------------------------------------
     results: list[HeirResult] = []
@@ -155,7 +191,48 @@ def distribute(case: Case) -> Distribution:
         results.append(HeirResult(key, label, n, status, share, share / n,
                                   share * distributable, list(reasons)))
 
-    total = sum((r.share for r in results), ZERO) + (unallocated)
-    assert total == ONE or total == ZERO or unallocated > 0, f"shares sum to {total}"
+    if case.predeceased:
+        results = _split_predeceased(results, case, distributable)
+
+    check_total((r.share for r in results), unallocated)
     return Distribution(estate, funeral, debts, net, will_applied, distributable,
-                        results, notes, trace, unallocated * distributable)
+                        results, notes, trace, unallocated * distributable, case.mode)
+
+
+def _split_predeceased(results: list[HeirResult], case: Case,
+                       distributable: Fraction) -> list[HeirResult]:
+    """Replace each predeceased child's seat with rows for their own children (2:1)."""
+    out: list[HeirResult] = []
+    for r in results:
+        pre = [p for p in case.predeceased if p.gender == r.key]
+        if not pre:
+            out.append(r)
+            continue
+        living = case.heirs.get(r.key, 0)
+        if living:
+            share = r.per_head * living
+            out.append(replace(r, count=living, share=share, amount=share * distributable))
+        for i, p in enumerate(pre, 1):
+            parent = p.name or f"predeceased {r.key} #{i}"
+            title = parent[:1].upper() + parent[1:]
+            pronoun = "his" if r.key == "son" else "her"
+            units = 2 * p.sons + p.daughters
+            why = Reason("MFLO_S4", f"{title} died before the deceased, so under MFLO "
+                         f"s.4 {pronoun} children take the share {parent} would have received, "
+                         "split 2:1 between sons and daughters.", MFLO_SRC)
+            for child, n, weight in (("son", p.sons, 2), ("daughter", p.daughters, 1)):
+                if n == 0:
+                    continue
+                share = r.per_head * weight * n / units
+                out.append(HeirResult(
+                    key=f"predeceased_{r.key}_{i}_{child}",
+                    label=f"{child.capitalize()}(s) of {parent}",
+                    count=n, status=f"{r.status} (MFLO s.4)", share=share,
+                    per_head=share / n, amount=share * distributable,
+                    reasons=[why] + [replace(x, text=f"{title}'s seat: {x.text}")
+                                     for x in r.reasons]))
+    return out
+
+
+def mode_label(mode: str) -> str:
+    return MODES.get(mode, mode)

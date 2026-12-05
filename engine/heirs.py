@@ -24,6 +24,13 @@ HEIRS: dict[str, tuple[str, int]] = {
     "consanguine_sister": ("Consanguine sister(s) (same father)", 50),
     "uterine_brother": ("Uterine brother(s) (same mother)", 50),
     "uterine_sister": ("Uterine sister(s) (same mother)", 50),
+    # extended male residuaries, nearest first
+    "full_nephew": ("Full brother's son(s)", 50),
+    "consanguine_nephew": ("Consanguine brother's son(s)", 50),
+    "full_uncle": ("Full paternal uncle(s) (father's full brother)", 50),
+    "consanguine_uncle": ("Consanguine paternal uncle(s) (father's half-brother, same father)", 50),
+    "full_cousin": ("Full paternal uncle's son(s)", 50),
+    "consanguine_cousin": ("Consanguine paternal uncle's son(s)", 50),
 }
 
 SIBLINGS = (
@@ -32,13 +39,33 @@ SIBLINGS = (
     "uterine_brother", "uterine_sister",
 )
 
+# Which body of rules to apply. The first entry is the app's default.
+MODES: dict[str, str] = {
+    "pakistan": "Pakistan law (Hanafi fiqh + MFLO 1961 s.4)",
+    "hanafi": "Pure Hanafi fiqh",
+}
+
 
 class InputError(ValueError):
-    """Raised when the user supplies an impossible family."""
+    """Raised when the user supplies an impossible or unsupported family."""
 
 
 def to_money(x) -> Fraction:
-    return x if isinstance(x, Fraction) else Fraction(str(x))
+    if isinstance(x, Fraction):
+        return x
+    try:
+        return Fraction(str(x))
+    except (ValueError, ZeroDivisionError):
+        raise InputError(f"Not a valid amount: {x!r}") from None
+
+
+@dataclass
+class PredeceasedChild:
+    """A son or daughter who died before the deceased, leaving children (MFLO 1961 s.4)."""
+    gender: str          # "son" or "daughter"
+    sons: int = 0        # their sons alive when the deceased died
+    daughters: int = 0   # their daughters alive when the deceased died
+    name: str = ""       # optional, only used in labels
 
 
 @dataclass
@@ -48,23 +75,56 @@ class Case:
     estate: float = 0
     funeral: float = 0
     debts: float = 0
-    will: float = 0  # bequest to non-heirs
+    will: float = 0                  # bequest to non-heirs (capped at 1/3)
+    will_to_heir: float = 0          # bequest to an heir (not applied, see inference)
+    mode: str = "hanafi"
+    predeceased: list[PredeceasedChild] = field(default_factory=list)
+    spouse_takes_remainder: bool = False   # only matters when a spouse is the sole heir
 
     def validate(self) -> None:
+        if self.mode not in MODES:
+            raise InputError(f"Unknown mode {self.mode!r}; use one of {', '.join(MODES)}")
+
         for key, n in self.heirs.items():
             if key not in HEIRS:
                 raise InputError(f"Unknown heir type: {key!r}")
-            if not isinstance(n, int) or n < 0:
+            if isinstance(n, bool) or not isinstance(n, int) or n < 0:
                 raise InputError(f"Count for {key} must be a whole number >= 0")
             if n > HEIRS[key][1]:
                 raise InputError(f"{HEIRS[key][0]}: maximum allowed is {HEIRS[key][1]}")
         if self.heirs.get("husband", 0) and self.heirs.get("wife", 0):
             raise InputError("A deceased cannot leave both a husband and wife/wives.")
-        if not any(self.heirs.values()):
+
+        self._validate_predeceased()
+
+        if not any(self.heirs.values()) and not self.predeceased:
             raise InputError("No surviving heirs were entered.")
-        for name in ("estate", "funeral", "debts", "will"):
+        for name in ("estate", "funeral", "debts", "will", "will_to_heir"):
             if to_money(getattr(self, name)) < 0:
                 raise InputError(f"{name} cannot be negative")
+
+    def _validate_predeceased(self) -> None:
+        if self.predeceased and self.mode != "pakistan":
+            raise InputError("Predeceased children only inherit through their children under "
+                             "Pakistan law (MFLO 1961 s.4). Switch to Pakistan law mode, or enter "
+                             "the grandchildren as son's son / son's daughter.")
+        if self.mode == "pakistan" and (self.heirs.get("son_son") or self.heirs.get("son_daughter")):
+            raise InputError("In Pakistan law mode, enter grandchildren under 'predeceased children' "
+                             "with their parent. Grandchildren whose parent is alive do not inherit.")
+        for i, p in enumerate(self.predeceased, 1):
+            who = p.name or f"Predeceased child #{i}"
+            if p.gender not in ("son", "daughter"):
+                raise InputError(f"{who}: gender must be 'son' or 'daughter'")
+            for n in (p.sons, p.daughters):
+                if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= 50:
+                    raise InputError(f"{who}: number of children must be a whole number from 0 to 50")
+            if p.sons + p.daughters == 0:
+                raise InputError(f"{who}: has no living children, so leave them out "
+                                 "(MFLO s.4 only applies through living children).")
+        if self.heirs.get("son", 0) + sum(p.gender == "son" for p in self.predeceased) > 50:
+            raise InputError("Son(s): maximum allowed is 50, including predeceased sons")
+        if self.heirs.get("daughter", 0) + sum(p.gender == "daughter" for p in self.predeceased) > 50:
+            raise InputError("Daughter(s): maximum allowed is 50, including predeceased daughters")
 
 
 @dataclass
