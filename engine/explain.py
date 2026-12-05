@@ -1,7 +1,7 @@
 """Explanation facility: turns a Distribution into readable text / table rows."""
 from __future__ import annotations
 
-from .inference import Distribution
+from .inference import Distribution, mode_label
 
 
 def fmt(frac) -> str:
@@ -18,7 +18,8 @@ def to_rows(d: Distribution) -> list[dict]:
 
 
 def format_report(d: Distribution) -> str:
-    out = [f"Net estate: Rs. {float(d.net_estate):,.2f}  |  Will: Rs. {float(d.will_applied):,.2f}"
+    out = [f"Rules applied: {mode_label(d.mode)}",
+           f"Net estate: Rs. {float(d.net_estate):,.2f}  |  Will: Rs. {float(d.will_applied):,.2f}"
            f"  |  Distributable: Rs. {float(d.distributable):,.2f}", ""]
     for r in d.results:
         out.append(f"* {r.label} x{r.count}: {fmt(r.share)} ({float(r.share)*100:.2f}%)  "
