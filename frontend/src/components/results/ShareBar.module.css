@@ -1,0 +1,76 @@
+.wrap {
+  position: relative;
+  padding-top: var(--space-1);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 3px;
+  cursor: default;
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.segment:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.segment:last-child {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.segment:only-child {
+  border-radius: var(--radius-pill);
+}
+
+/* The bar reacts to the pointer: the hovered part stays, the others step back. */
+.bar:hover .segment:not(.active),
+.bar:focus-within .segment:not(.active) {
+  opacity: 0.45;
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.value {
+  font-weight: var(--weight-semibold);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.line {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}

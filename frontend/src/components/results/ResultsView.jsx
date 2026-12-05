@@ -3,16 +3,12 @@ import { formatRupees } from '../../utils/format.js'
 import { Button } from '../ui/Button.jsx'
 import { StateMessage } from '../ui/StateMessage.jsx'
 import { ResultsEmpty } from './ResultsEmpty.jsx'
+import { EstateFlow } from './EstateFlow.jsx'
+import { ShareBar } from './ShareBar.jsx'
+import { HeirCard } from './HeirCard.jsx'
+import { Timeline } from './Timeline.jsx'
+import { UNALLOCATED_COLOR, seriesColor } from './colors.js'
 import styles from './ResultsView.module.css'
-
-const STATUS_LABEL = {
-  fixed: 'Fixed share',
-  residuary: 'Residuary',
-  fixed_residuary: 'Fixed + residuary',
-  nothing_left: 'Residuary, nothing left',
-  blocked: 'Blocked',
-  no_share: 'No share',
-}
 
 const FLAG_LABEL = {
   mflo: 'MFLO s.4 applied',
@@ -73,8 +69,9 @@ function ResultError({ error, retry }) {
 function ResultsSkeleton() {
   return (
     <div className={styles.skeleton} aria-busy="true" aria-label="Calculating">
-      <span className="skeleton" style={{ height: 72 }} />
-      {[0, 1, 2].map((i) => <span key={i} className="skeleton" style={{ height: 52 }} />)}
+      <span className="skeleton" style={{ height: 96 }} />
+      <span className="skeleton" style={{ height: 14 }} />
+      {[0, 1].map((i) => <span key={i} className="skeleton" style={{ height: 120 }} />)}
     </div>
   )
 }
@@ -84,6 +81,27 @@ function Distribution({ data, hasEstate, updating }) {
   const excluded = data.heirs.filter((h) => h.share.numerator === 0)
   const hasUnallocated = data.unallocated_share.numerator > 0
 
+  // Colour follows each heir group within this result, in the engine's order.
+  const colored = inheriting.map((heir, i) => ({ heir, color: seriesColor(i) }))
+  const barParts = colored.map(({ heir, color }) => ({
+    key: heir.key,
+    label: heir.label,
+    color,
+    fraction: heir.share.fraction,
+    percent: heir.share.percent,
+    amount: hasEstate ? heir.amount : null,
+  }))
+  if (hasUnallocated) {
+    barParts.push({
+      key: 'unallocated',
+      label: 'Not allocated',
+      color: UNALLOCATED_COLOR,
+      fraction: data.unallocated_share.fraction,
+      percent: data.unallocated_share.percent,
+      amount: hasEstate ? data.unallocated : null,
+    })
+  }
+
   return (
     <div className={`${styles.result} ${updating ? styles.updating : ''}`}>
       <div className={styles.topline}>
@@ -91,134 +109,70 @@ function Distribution({ data, hasEstate, updating }) {
           <Scale aria-hidden="true" size={16} />
           {data.mode_label}
         </span>
-        <span className={styles.status} role="status">
-          {updating ? 'Updating…' : 'Up to date'}
-        </span>
+        <span className={styles.status} role="status">{updating ? 'Updating…' : 'Up to date'}</span>
       </div>
 
       {hasEstate && (
-        <dl className={styles.summary}>
+        <section className={styles.hero} aria-label="Estate summary">
           <div>
-            <dt>After funeral and debts</dt>
-            <dd className="num">{formatRupees(data.net_estate)}</dd>
+            <p className={styles.heroLabel}>Shared among the heirs</p>
+            <p className={`${styles.heroValue} num`}>{formatRupees(data.distributable)}</p>
           </div>
-          <div>
-            <dt>Will applied</dt>
-            <dd className="num">{formatRupees(data.will_applied)}</dd>
-          </div>
-          <div className={styles.highlight}>
-            <dt>Shared among heirs</dt>
-            <dd className="num">{formatRupees(data.distributable)}</dd>
-          </div>
-        </dl>
-      )}
-
-      {data.flags.length > 0 && (
-        <ul className={styles.flags} aria-label="Special rules in this case">
-          {data.flags.map((flag) => <li key={flag}>{FLAG_LABEL[flag] ?? flag}</li>)}
-        </ul>
-      )}
-
-      {data.notes.map((note) => (
-        <p key={note} className={styles.note}>
-          <Info aria-hidden="true" size={16} />
-          <span>{note}</span>
-        </p>
-      ))}
-
-      <table className={styles.table}>
-        <caption className="visually-hidden">Share of each heir</caption>
-        <thead>
-          <tr>
-            <th scope="col">Heir</th>
-            <th scope="col" className={styles.right}>Share</th>
-            {hasEstate && <th scope="col" className={styles.right}>Amount</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {inheriting.map((heir) => <HeirRow key={heir.key} heir={heir} hasEstate={hasEstate} />)}
-          {hasUnallocated && (
-            <tr className={styles.unallocated}>
-              <th scope="row">
-                <span className={styles.name}>Not allocated</span>
-                <span className={styles.sub}>No heir is entitled to this part.</span>
-              </th>
-              <td className={styles.right}>
-                <span className={`${styles.fraction} num`}>{data.unallocated_share.fraction}</span>
-              </td>
-              {hasEstate && <td className={`${styles.right} num`}>{formatRupees(data.unallocated)}</td>}
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      {!hasEstate && (
-        <p className={styles.hint}>Enter the total estate to see each share in rupees.</p>
-      )}
-
-      {excluded.length > 0 && (
-        <section className={styles.excluded} aria-labelledby="excluded-title">
-          <h4 id="excluded-title">Not inheriting in this case</h4>
-          <ul>
-            {excluded.map((heir) => (
-              <li key={heir.key}>
-                <div className={styles.excludedHead}>
-                  <span className={styles.name}>
-                    {heir.label}
-                    {heir.count > 1 && <span className={styles.count}> ×{heir.count}</span>}
-                  </span>
-                  <span className={`${styles.chip} ${styles[heir.status_kind]}`}>{STATUS_LABEL[heir.status_kind]}</span>
-                </div>
-                {heir.reasons[0] && <p className={styles.sub}>{heir.reasons[0].text}</p>}
-              </li>
-            ))}
-          </ul>
+          <EstateFlow data={data} />
         </section>
       )}
-    </div>
-  )
-}
 
-function HeirRow({ heir, hasEstate }) {
-  const several = heir.count > 1
-  const needsCheck = heir.reasons.some((r) => r.needs_verification)
-  return (
-    <tr>
-      <th scope="row">
-        <span className={styles.name}>
-          {heir.label}
-          {several && <span className={styles.count}> ×{heir.count}</span>}
-        </span>
-        <span className={styles.chips}>
-          <span className={`${styles.chip} ${styles[heir.status_kind]}`}>{STATUS_LABEL[heir.status_kind]}</span>
-          {heir.via_mflo && <span className={`${styles.chip} ${styles.mflo}`}>MFLO s.4</span>}
-          {needsCheck && <span className={`${styles.chip} ${styles.verify}`}>Source to verify</span>}
-        </span>
-        {heir.reasons.length > 0 && (
-          <details className={styles.why}>
-            <summary>Why</summary>
-            <ul>
-              {heir.reasons.map((r, i) => (
-                <li key={`${r.rule_id}-${i}`}>
-                  {r.text}
-                  <span className={styles.source}>{r.source}</span>
-                </li>
-              ))}
+      {(data.flags.length > 0 || data.notes.length > 0) && (
+        <div className={styles.special}>
+          {data.flags.length > 0 && (
+            <ul className={styles.flags} aria-label="Special rules in this case">
+              {data.flags.map((flag) => <li key={flag}>{FLAG_LABEL[flag] ?? flag}</li>)}
             </ul>
-          </details>
-        )}
-      </th>
-      <td className={styles.right}>
-        <span className={`${styles.fraction} num`}>{heir.share.fraction === '1' ? 'All' : heir.share.fraction}</span>
-        <span className={`${styles.sub} num`}>{heir.share.percent.toFixed(2)}%</span>
-        {several && <span className={`${styles.sub} num`}>{heir.per_head.fraction} each</span>}
-      </td>
-      {hasEstate && (
-        <td className={styles.right}>
-          <span className={`${styles.amount} num`}>{formatRupees(heir.amount)}</span>
-          {several && <span className={`${styles.sub} num`}>{formatRupees(heir.per_head_amount)} each</span>}
-        </td>
+          )}
+          {data.notes.map((note) => (
+            <p key={note} className={styles.note}>
+              <Info aria-hidden="true" size={16} />
+              <span>{note}</span>
+            </p>
+          ))}
+        </div>
       )}
-    </tr>
+
+      <section aria-labelledby="who-title">
+        <h3 id="who-title" className={styles.sectionTitle}>Who receives what</h3>
+        <ShareBar parts={barParts} />
+        {!hasEstate && <p className={styles.hint}>Enter the total estate to see each share in rupees.</p>}
+        <div className={styles.cards}>
+          {colored.map(({ heir, color }) => (
+            <HeirCard key={heir.key} heir={heir} color={color} showAmounts={hasEstate} />
+          ))}
+          {hasUnallocated && (
+            <article className={styles.unallocated}>
+              <span className={styles.swatch} style={{ background: UNALLOCATED_COLOR }} aria-hidden="true" />
+              <div>
+                <h4>Not allocated: <span className="num">{data.unallocated_share.fraction}</span>
+                  {hasEstate && <span className="num"> · {formatRupees(data.unallocated)}</span>}
+                </h4>
+                <p>No heir entered here is entitled to this part.</p>
+              </div>
+            </article>
+          )}
+        </div>
+      </section>
+
+      {excluded.length > 0 && (
+        <section aria-labelledby="excluded-title">
+          <h3 id="excluded-title" className={styles.sectionTitle}>Not inheriting in this case</h3>
+          <div className={styles.cards}>
+            {excluded.map((heir) => <HeirCard key={heir.key} heir={heir} showAmounts={false} />)}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="steps-title">
+        <h3 id="steps-title" className={styles.sectionTitle}>How it was calculated</h3>
+        <Timeline data={data} />
+      </section>
+    </div>
   )
 }
