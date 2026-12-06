@@ -114,10 +114,12 @@ export function CountRow({ label, hint, value, max, onChange }) {
 /** A row of mutually exclusive choices (radio buttons styled as a segmented control). */
 export function Segmented({ label, options, value, onChange, hideLabel = false }) {
   const name = useId()
+  const index = Math.max(0, options.findIndex((o) => o.value === value))
   return (
     <fieldset className={styles.segmentedField}>
       <legend className={hideLabel ? 'visually-hidden' : styles.label}>{label}</legend>
-      <div className={styles.segmented}>
+      <div className={styles.segmented} style={{ '--n': options.length, '--k': index }}>
+        <span className={styles.indicator} aria-hidden="true" />
         {options.map((option) => (
           <label key={option.value} className={styles.segment}>
             <input
@@ -154,8 +156,11 @@ export function Disclosure({ title, summary, defaultOpen = false, children }) {
           <ChevronDown aria-hidden="true" size={18} className={styles.chevron} />
         </button>
       </h4>
-      <div id={bodyId} className={styles.disclosureBody} hidden={!open}>
-        {children}
+      {/* Always rendered so it can animate open; inert keeps closed content out of tab order and screen readers. */}
+      <div id={bodyId} className={styles.disclosurePanel} inert={!open}>
+        <div className={styles.disclosureInner}>
+          <div className={styles.disclosureBody}>{children}</div>
+        </div>
       </div>
     </div>
   )

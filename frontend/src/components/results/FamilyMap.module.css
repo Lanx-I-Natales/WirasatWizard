@@ -1,0 +1,175 @@
+.map {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(60% 50% at 50% 50%, rgb(201 165 107 / 0.1), transparent 70%),
+    var(--color-surface-muted);
+}
+
+/* The line of descent, running through the deceased. */
+.spine {
+  position: absolute;
+  top: var(--space-6);
+  bottom: var(--space-6);
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--color-border-strong) 12%, var(--color-border-strong) 88%, transparent);
+}
+
+.tier {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.tierLabel {
+  padding: 0 var(--space-2);
+  background: var(--color-surface-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.nodes {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.middle {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.left {
+  justify-content: flex-end;
+}
+
+.right {
+  justify-content: flex-start;
+}
+
+.deceased {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink-800);
+  color: var(--on-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  box-shadow: 0 0 0 6px var(--color-surface-muted), 0 8px 20px -8px rgb(5 24 22 / 0.5);
+}
+
+.deceasedMark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(201 165 107 / 0.2);
+  color: var(--brass-300);
+}
+
+/* ---- One relative ---- */
+.node {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.node:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.name {
+  color: var(--color-text);
+}
+
+.count {
+  color: var(--color-text-subtle);
+}
+
+.share {
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-border);
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  color: var(--color-primary);
+}
+
+.excluded {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.excluded .name {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-border-strong);
+}
+
+.excluded .share {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 600px) {
+  .middle {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .left,
+  .right {
+    justify-content: center;
+  }
+
+  .left {
+    order: 2;
+  }
+
+  .right {
+    order: 3;
+  }
+}

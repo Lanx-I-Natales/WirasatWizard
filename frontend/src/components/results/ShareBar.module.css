@@ -5,15 +5,29 @@
 
 .bar {
   display: flex;
-  gap: 2px;
-  height: 14px;
+  gap: 3px;
+  height: 22px;
+  animation: grow 900ms var(--ease-out) both;
+  transform-origin: left;
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .segment {
   flex-basis: 0;
   min-width: 3px;
   cursor: default;
-  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition:
+    flex-grow 600ms var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .segment:first-child {

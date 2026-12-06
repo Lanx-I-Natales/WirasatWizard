@@ -1,0 +1,102 @@
+/*
+ * Motion. One vocabulary for the whole product:
+ *  - [data-reveal] rises into place the first time it scrolls into view (see ui/Reveal.jsx).
+ *    Stagger with style="--i: n". Content is only hidden once JS has marked the page ready,
+ *    so nothing disappears if scripts fail, and print always shows everything.
+ *  - .enter plays the same rise once, on mount (used inside the calculator results).
+ * Everything is switched off for people who ask for reduced motion.
+ */
+.reveal-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 800ms var(--ease-out),
+    transform 800ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.reveal-ready [data-reveal='fade']:not([data-revealed]) {
+  transform: none;
+}
+
+.reveal-ready [data-reveal='scale']:not([data-revealed]) {
+  transform: scale(0.96);
+}
+
+.enter {
+  animation: rise 560ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: var(--path, 1000); }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Rosette line drawing (ui/Rosette.jsx with draw). */
+svg[data-draw] > *,
+svg[data-draw] g > * {
+  stroke-dasharray: 1000;
+  animation: draw 2600ms var(--ease-out) both;
+  --path: 1000;
+}
+
+svg[data-draw] g:nth-of-type(2) > * {
+  animation-delay: 250ms;
+}
+
+svg[data-draw] g:nth-of-type(3) > * {
+  animation-delay: 500ms;
+}

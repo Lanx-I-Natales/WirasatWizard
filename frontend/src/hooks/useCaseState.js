@@ -108,6 +108,19 @@ export function buildRequest(state, meta) {
   }
 }
 
+/** The sample family as an API request: used by the hero's live demonstration. */
+export function exampleRequest(meta) {
+  const state = { ...blank(meta.default_mode), money: { ...EXAMPLE.money }, heirs: { ...EXAMPLE.heirs } }
+  return buildRequest(state, meta).request
+}
+
+// Other parts of the page (hero, footer) ask the calculator to load the sample family with this event.
+export const LOAD_EXAMPLE_EVENT = 'wirasatwizard:load-example'
+export function requestExample() {
+  window.dispatchEvent(new Event(LOAD_EXAMPLE_EVENT))
+  document.getElementById('calculator-panels')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 /** Form state for one case. Returns [state, dispatch, view], where view = buildRequest(state). */
 export function useCaseState(meta) {
   const [state, dispatch] = useReducer(reducer, meta.default_mode, blank)

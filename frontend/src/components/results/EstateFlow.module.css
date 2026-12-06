@@ -55,3 +55,49 @@
   height: 10px;
   border-radius: 3px;
 }
+
+.bar span {
+  transition: flex-grow 600ms var(--ease-out);
+}
+
+.bar {
+  animation: barIn 900ms var(--ease-out) both;
+  transform-origin: left;
+}
+
+@keyframes barIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- On ink (the results summary card) ---- */
+.ink .bar {
+  height: 10px;
+}
+
+.ink .row dt {
+  color: var(--on-ink-muted);
+}
+
+.ink .row dd {
+  color: var(--on-ink);
+}
+
+.ink .total {
+  border-top-color: var(--ink-line);
+}
+
+.ink .total dt,
+.ink .total dd {
+  color: var(--brass-200);
+}
+
+@media print {
+  .ink .row dt,
+  .ink .row dd,
+  .ink .total dt,
+  .ink .total dd {
+    color: var(--color-text);
+  }
+}

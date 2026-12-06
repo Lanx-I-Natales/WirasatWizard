@@ -1,3 +1,5 @@
+import { ChartPie } from 'lucide-react'
+import { Rosette } from '../ui/Rosette.jsx'
 import styles from './ResultsEmpty.module.css'
 
 const STEPS = [
@@ -10,22 +12,11 @@ const STEPS = [
 export function ResultsEmpty() {
   return (
     <div className={styles.empty}>
-      <div className={styles.preview} aria-hidden="true">
-        <div className={styles.bar}>
-          <span style={{ flex: 3 }} />
-          <span style={{ flex: 13 }} />
-          <span style={{ flex: 4 }} />
-          <span style={{ flex: 4 }} />
-        </div>
-        <div className={styles.cards}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={styles.card}>
-              <span className={styles.fraction} />
-              <span className={styles.line} />
-              <span className={`${styles.line} ${styles.short}`} />
-            </div>
-          ))}
-        </div>
+      <div className={styles.visual} aria-hidden="true">
+        <Rosette className={styles.rosette} size={220} draw strokeWidth={0.35} />
+        <span className={styles.core}>
+          <ChartPie size={26} strokeWidth={1.4} />
+        </span>
       </div>
 
       <h3 className={styles.title}>Your distribution will appear here</h3>
@@ -33,12 +24,10 @@ export function ResultsEmpty() {
 
       <ol className={styles.steps}>
         {STEPS.map((step, i) => (
-          <li key={step.title} className={styles.step}>
-            <span className={`${styles.stepNumber} num`}>{i + 1}</span>
-            <span>
-              <strong>{step.title}</strong>
-              <span className={styles.stepText}>{step.text}</span>
-            </span>
+          <li key={step.title} className={`${styles.step} enter`} style={{ '--i': i + 2 }}>
+            <span className={`${styles.stepNumber} num`}>0{i + 1}</span>
+            <strong>{step.title}</strong>
+            <span className={styles.stepText}>{step.text}</span>
           </li>
         ))}
       </ol>

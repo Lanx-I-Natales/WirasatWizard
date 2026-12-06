@@ -1,4 +1,5 @@
 import { CircleAlert, Info, RotateCw, Scale, ServerOff, TriangleAlert } from 'lucide-react'
+import { FamilyMap } from './FamilyMap.jsx'
 import { formatRupees } from '../../utils/format.js'
 import { Button } from '../ui/Button.jsx'
 import { StateMessage } from '../ui/StateMessage.jsx'
@@ -23,7 +24,7 @@ const FLAG_LABEL = {
 }
 
 /** The right-hand panel: empty, loading, error or the distribution itself. */
-export function ResultsView({ result, hasEstate, hasInputErrors, actions, comparison, printSummary }) {
+export function ResultsView({ result, meta, hasEstate, hasInputErrors, actions, comparison, printSummary }) {
   const { status, data, error, retry } = result
 
   if (hasInputErrors) {
@@ -39,6 +40,7 @@ export function ResultsView({ result, hasEstate, hasInputErrors, actions, compar
   return (
     <Distribution
       data={data}
+      meta={meta}
       hasEstate={hasEstate}
       updating={status === 'loading'}
       actions={actions}
@@ -85,13 +87,15 @@ function ResultsSkeleton() {
   )
 }
 
-function Distribution({ data, hasEstate, updating, actions, comparison, printSummary }) {
+function Distribution({ data, meta, hasEstate, updating, actions, comparison, printSummary }) {
   const inheriting = data.heirs.filter((h) => h.share.numerator > 0)
   const excluded = data.heirs.filter((h) => h.share.numerator === 0)
   const hasUnallocated = data.unallocated_share.numerator > 0
 
   // Colour follows each heir group within this result, in the engine's order.
   const colored = inheriting.map((heir, i) => ({ heir, color: seriesColor(i) }))
+  const colorByKey = new Map(colored.map(({ heir, color }) => [heir.key, color]))
+  const groupByKey = new Map((meta?.heir_types ?? []).map((h) => [h.key, h.group]))
   const barParts = colored.map(({ heir, color }) => ({
     key: heir.key,
     label: heir.label,
@@ -124,12 +128,16 @@ function Distribution({ data, hasEstate, updating, actions, comparison, printSum
       {actions}
 
       {hasEstate && (
-        <section className={styles.hero} aria-label="Estate summary">
-          <div>
+        <section className={`${styles.hero} enter`} aria-label="Estate summary">
+          <div className={styles.heroHead}>
             <p className={styles.heroLabel}>Shared among the heirs</p>
-            <p className={`${styles.heroValue} num`}>{formatRupees(data.distributable)}</p>
+            <p key={data.distributable} className={`${styles.heroValue} num`}>{formatRupees(data.distributable)}</p>
+            <p className={styles.heroMeta}>
+              {inheriting.length} {inheriting.length === 1 ? 'heir group inherits' : 'heir groups inherit'}
+              {excluded.length > 0 && ` · ${excluded.length} excluded`}
+            </p>
           </div>
-          <EstateFlow data={data} />
+          <EstateFlow data={data} tone="ink" />
         </section>
       )}
 
@@ -151,13 +159,21 @@ function Distribution({ data, hasEstate, updating, actions, comparison, printSum
 
       {comparison}
 
+      <section aria-labelledby="map-title">
+        <h3 id="map-title" className={styles.sectionTitle}>
+          The family at a glance
+          <span className={styles.sectionHint}>Select a relative to read why</span>
+        </h3>
+        <FamilyMap heirs={data.heirs} colorOf={(key) => colorByKey.get(key)} groupOf={(key) => groupByKey.get(key)} />
+      </section>
+
       <section aria-labelledby="who-title">
         <h3 id="who-title" className={styles.sectionTitle}>Who receives what</h3>
         <ShareBar parts={barParts} />
         {!hasEstate && <p className={styles.hint}>Enter the total estate to see each share in rupees.</p>}
         <div className={styles.cards}>
-          {colored.map(({ heir, color }) => (
-            <HeirCard key={heir.key} heir={heir} color={color} showAmounts={hasEstate} />
+          {colored.map(({ heir, color }, i) => (
+            <HeirCard key={heir.key} heir={heir} color={color} showAmounts={hasEstate} index={i} />
           ))}
           {hasUnallocated && (
             <article className={styles.unallocated}>
@@ -177,7 +193,7 @@ function Distribution({ data, hasEstate, updating, actions, comparison, printSum
         <section aria-labelledby="excluded-title">
           <h3 id="excluded-title" className={styles.sectionTitle}>Not inheriting in this case</h3>
           <div className={styles.cards}>
-            {excluded.map((heir) => <HeirCard key={heir.key} heir={heir} showAmounts={false} />)}
+            {excluded.map((heir, i) => <HeirCard key={heir.key} heir={heir} showAmounts={false} index={i} />)}
           </div>
         </section>
       )}

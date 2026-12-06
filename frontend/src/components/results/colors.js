@@ -18,4 +18,12 @@ export const ESTATE_COLORS = {
   heirs: '#0f3d3a',
 }
 
+// The same breakdown drawn on ink (the results summary card): lighter steps, heirs in brass.
+export const ESTATE_COLORS_INK = {
+  funeral: '#6f8183',
+  debts: '#a9b6b6',
+  will: '#a8834a',
+  heirs: '#e0c48f',
+}
+
 export const UNALLOCATED_COLOR = '#d6dcd8'

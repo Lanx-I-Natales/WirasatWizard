@@ -12,11 +12,15 @@ const STATUS_LABEL = {
 }
 
 /** One heir group: what they receive and every reason the engine gave for it. */
-export function HeirCard({ heir, color, showAmounts }) {
+export function HeirCard({ heir, color, showAmounts, index = 0 }) {
   const several = heir.count > 1
   const excluded = heir.share.numerator === 0
   return (
-    <article className={`${styles.card} ${excluded ? styles.excluded : ''}`}>
+    <article
+      id={`heir-${heir.key}`}
+      className={`${styles.card} ${excluded ? styles.excluded : ''} enter`}
+      style={{ '--i': index, '--heir': color ?? 'var(--color-border-strong)' }}
+    >
       <header className={styles.header}>
         <div className={styles.identity}>
           {color && <span className={styles.swatch} style={{ background: color }} aria-hidden="true" />}

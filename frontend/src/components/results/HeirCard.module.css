@@ -1,15 +1,47 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  overflow: hidden;
+  scroll-margin: var(--space-6);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* The heir's colour runs along the top edge, tying the card to the bar and the map. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--heir);
+}
+
+.card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Briefly highlighted when chosen on the family map. */
+.card[data-flash] {
+  border-color: var(--brass-400);
+  box-shadow: 0 0 0 4px rgb(201 165 107 / 0.35), var(--shadow-md);
 }
 
 .excluded {
   background: var(--color-surface-muted);
+}
+
+.excluded::before {
+  background: repeating-linear-gradient(90deg, var(--color-border-strong) 0 6px, transparent 6px 10px);
 }
 
 .header {
@@ -78,7 +110,7 @@
 .fraction {
   display: block;
   font-family: var(--font-serif);
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   line-height: 1.1;
   color: var(--color-primary);
 }

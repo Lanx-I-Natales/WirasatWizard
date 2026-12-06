@@ -13,7 +13,31 @@ Then, in this folder:
 
 Open http://localhost:5173. Requests to `/api` are forwarded to http://127.0.0.1:8000 (see `vite.config.js`).
 
-Checks: `npm run lint` and `npm run build`.
+Checks: `npm run lint`, `npm run build`, and the browser tests in [`e2e/`](e2e/README.md).
+
+## Design
+
+One page in bands that alternate ink and paper: hero (ink), how it works, calculator,
+the engine (ink), glossary, footer (ink).
+
+- **Palette.** Deep ink green as the stage, brass for fine ornament and calls to action,
+  warm paper for reading. All values live in `src/styles/tokens.css`; components use the
+  variables only. Text pairs meet WCAG AA contrast.
+- **Type.** Newsreader (serif, with its true italic) for headings and fractions, Inter for
+  the interface. Both are self-hosted.
+- **Ornament.** The eight-point star from the brand mark, drawn as thin lines
+  (`components/ui/Rosette.jsx`) and as small background lattices.
+- **Real data only.** The hero ring, its caption and the page's counts come from
+  `/api/distribute` and `/api/meta`. Nothing on the page is invented.
+- **Motion** (`src/styles/motion.css`). Sections rise in as they scroll into view
+  (`components/ui/Reveal.jsx`, one shared IntersectionObserver), results cards enter with a
+  short stagger, bars grow, the spouse switch slides, groups open smoothly. The hero backdrop
+  has CSS scroll-driven parallax where the browser supports it. Everything is turned off for
+  `prefers-reduced-motion`, and nothing is hidden when printing.
+- **Family map** (`components/results/FamilyMap.jsx`). The deceased in the middle, parents
+  above, children below, spouse and siblings at the sides. Each relative shows the engine's
+  share or "Excluded"; selecting one scrolls to its explanation card.
+
 
 ## Using the results
 

@@ -1,0 +1,280 @@
+.instrument {
+  position: relative;
+  margin: 0;
+}
+
+/* A glass card on ink, edged in brass. */
+.frame {
+  position: relative;
+  padding: var(--space-6);
+  border: 1px solid rgb(201 165 107 / 0.28);
+  border-radius: 28px;
+  background:
+    linear-gradient(160deg, rgb(243 238 228 / 0.09), rgb(243 238 228 / 0.02) 55%),
+    rgb(5 24 22 / 0.45);
+  box-shadow:
+    0 1px 0 rgb(243 238 228 / 0.08) inset,
+    0 40px 80px -30px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: rgb(95 211 154 / 0.1);
+  color: #9fe6c1;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5fd39a;
+  box-shadow: 0 0 0 3px rgb(95 211 154 / 0.2);
+}
+
+.mode {
+  overflow: hidden;
+  color: var(--on-ink-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Ring and legend ---- */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.ringWrap {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: rgb(243 238 228 / 0.06);
+  stroke-width: 11;
+}
+
+.arc {
+  fill: none;
+  stroke-width: 11;
+  stroke-dasharray: var(--len) 100;
+  animation: sweep 1100ms var(--ease-out) both;
+  transition: stroke-width var(--duration-base) var(--ease-out);
+}
+
+@keyframes sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: fade-in 900ms 900ms var(--ease-out) both;
+}
+
+.centerLabel {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-ink-subtle);
+}
+
+.centerValue {
+  margin-top: var(--space-1);
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 0.9rem + 1vw, 1.7rem);
+  color: var(--on-ink);
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgb(243 238 228 / 0.08);
+  font-size: var(--text-sm);
+  animation: rise 600ms var(--ease-out) both;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.who {
+  color: var(--on-ink-muted);
+}
+
+.times {
+  color: var(--on-ink-subtle);
+}
+
+.fraction {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--brass-300);
+}
+
+.caption {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--ink-line);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--on-ink-subtle);
+}
+
+/* ---- Loading / offline ---- */
+.placeholder {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) 0 var(--space-4);
+  color: var(--on-ink-subtle);
+  font-size: var(--text-sm);
+}
+
+.placeholder p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ghostRing {
+  width: min(240px, 60%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 22px solid rgb(243 238 228 / 0.06);
+  border-top-color: rgb(201 165 107 / 0.35);
+  animation: spin 2.4s linear infinite;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* ---- Floating citations ---- */
+.citations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.citation {
+  position: absolute;
+  display: grid;
+  gap: var(--space-1);
+  max-width: 250px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.citationSource {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-strong);
+}
+
+.citationText {
+  color: var(--color-text-muted);
+}
+
+.citation0 {
+  top: -64px;
+  right: -28px;
+  animation: rise 700ms 1400ms var(--ease-out) both, float 7s 2100ms ease-in-out infinite;
+}
+
+.citation1 {
+  bottom: -92px;
+  left: -32px;
+  animation: rise 700ms 1700ms var(--ease-out) both, float 8s 2400ms ease-in-out infinite;
+}
+
+@media (max-width: 1279px) {
+  .citation0 {
+    right: -8px;
+  }
+
+  .citation1 {
+    left: -12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .citations {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .mode {
+    display: none;
+  }
+
+  .frame {
+    padding: var(--space-4);
+    border-radius: 22px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .ringWrap {
+    width: min(260px, 80%);
+    margin: 0 auto;
+  }
+}

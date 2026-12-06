@@ -122,7 +122,7 @@ def heir_out(r: HeirResult) -> HeirOut:
 
 
 _TRACE_STAGE: dict[str, Stage] = {"MFLO": "mflo", "BLOCK": "block", "FIXED": "fixed", "ASABA": "residuary",
-"AWL": "awl", "RADD": "radd", "RADD_SPOUSE": "radd_spouse"}
+                "AWL": "awl", "RADD": "radd", "RADD_SPOUSE": "radd_spouse"}
 _TAG = re.compile(r"^\[([A-Z_]+)\]\s*(.*)$")
 
 

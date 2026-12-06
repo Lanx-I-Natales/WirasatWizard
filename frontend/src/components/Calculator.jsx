@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { RotateCcw, Sparkles, TriangleAlert } from 'lucide-react'
-import { useCaseState } from '../hooks/useCaseState.js'
+import { LOAD_EXAMPLE_EVENT, useCaseState } from '../hooks/useCaseState.js'
 import { useDistribution } from '../hooks/useDistribution.js'
 import { useComparison } from '../hooks/useComparison.js'
 import { buildReportText, downloadText } from '../utils/report.js'
@@ -17,6 +18,13 @@ export function Calculator({ meta, version }) {
   const [state, dispatch, view] = useCaseState(meta)
   const result = useDistribution(view.request)
   const comparison = useComparison()
+
+  // "Try the example" buttons elsewhere on the page load the sample family here.
+  useEffect(() => {
+    const load = () => dispatch({ type: 'example' })
+    window.addEventListener(LOAD_EXAMPLE_EVENT, load)
+    return () => window.removeEventListener(LOAD_EXAMPLE_EVENT, load)
+  }, [dispatch])
 
   const data = result.data
   const inheritingCount = data ? data.heirs.filter((h) => h.share.numerator > 0).length : null
@@ -50,6 +58,7 @@ export function Calculator({ meta, version }) {
       results={
         <ResultsView
           result={result}
+          meta={meta}
           hasEstate={view.hasEstate}
           hasInputErrors={view.hasHeirs && Object.keys(view.errors).length > 0}
           printSummary={view.request && <CaseSummary request={view.request} meta={meta} />}

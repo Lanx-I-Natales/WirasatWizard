@@ -1,4 +1,10 @@
+"""Inference engine: forward chaining over the knowledge base.
+
+Pipeline:  estate -> blocking (to a fixed point) -> fixed shares -> residuary -> Awl / Radd
+           -> MFLO s.4 split (Pakistan mode) -> amounts
+"""
 from __future__ import annotations
+
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 

@@ -72,6 +72,7 @@ class HeirOut(BaseModel):
 
 Stage = Literal["money", "mflo", "block", "fixed", "residuary", "awl", "radd", "radd_spouse", "other"]
 
+
 class TraceStep(BaseModel):
     stage: Stage
     text: str

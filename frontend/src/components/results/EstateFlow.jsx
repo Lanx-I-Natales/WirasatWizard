@@ -1,12 +1,13 @@
 import { formatRupees } from '../../utils/format.js'
-import { ESTATE_COLORS } from './colors.js'
+import { ESTATE_COLORS, ESTATE_COLORS_INK } from './colors.js'
 import styles from './EstateFlow.module.css'
 
 /**
  * How the estate is used: funeral costs, then debts, then the will, then the heirs.
  * Amounts come from the API; numbers are converted only to size the bar.
  */
-export function EstateFlow({ data }) {
+export function EstateFlow({ data, tone = 'paper' }) {
+  const colors = tone === 'ink' ? ESTATE_COLORS_INK : ESTATE_COLORS
   const estate = Number(data.estate)
   const funeral = Math.min(Number(data.funeral), estate)
   const debts = Math.min(Number(data.debts), estate - funeral)
@@ -21,14 +22,14 @@ export function EstateFlow({ data }) {
   const shown = parts.filter((p) => p.value > 0 || p.key === 'heirs')
 
   return (
-    <figure className={styles.flow}>
+    <figure className={`${styles.flow} ${tone === 'ink' ? styles.ink : ''}`}>
       <figcaption className="visually-hidden">How the estate of {formatRupees(data.estate)} is used</figcaption>
       {total > 0 && (
         <div className={styles.bar} aria-hidden="true">
           {shown
             .filter((p) => p.value > 0)
             .map((p) => (
-              <span key={p.key} style={{ flexGrow: p.value / total, background: ESTATE_COLORS[p.key] }} />
+              <span key={p.key} style={{ flexGrow: p.value / total, background: colors[p.key] }} />
             ))}
         </div>
       )}
@@ -40,7 +41,7 @@ export function EstateFlow({ data }) {
         {shown.map((p) => (
           <div key={p.key} className={`${styles.row} ${p.key === 'heirs' ? styles.total : ''}`}>
             <dt>
-              <span className={styles.swatch} style={{ background: ESTATE_COLORS[p.key] }} aria-hidden="true" />
+              <span className={styles.swatch} style={{ background: colors[p.key] }} aria-hidden="true" />
               {p.label}
             </dt>
             <dd className="num">{p.key === 'heirs' ? p.text : `− ${p.text}`}</dd>

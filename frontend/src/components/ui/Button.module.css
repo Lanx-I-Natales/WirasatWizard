@@ -17,7 +17,11 @@
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.98);
+}
+
+.button svg {
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 .button:disabled {
@@ -66,4 +70,40 @@
 .ghost:hover:not(:disabled) {
   background: var(--color-bg-sunken);
   color: var(--color-text);
+}
+
+.lg {
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+}
+
+/* Brass call to action: used on ink backgrounds. */
+.gold {
+  background: linear-gradient(180deg, var(--brass-300), var(--brass-400));
+  color: var(--ink-900);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 8px 24px -10px rgb(201 165 107 / 0.7);
+}
+
+.gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--brass-200), var(--brass-300));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 12px 30px -10px rgb(201 165 107 / 0.85);
+}
+
+.gold:hover:not(:disabled) svg:last-child,
+.onInk:hover:not(:disabled) svg:last-child {
+  transform: translateX(3px);
+}
+
+/* Quiet outlined button on ink backgrounds. */
+.onInk {
+  background: rgb(243 238 228 / 0.04);
+  border-color: rgb(243 238 228 / 0.22);
+  color: var(--on-ink);
+}
+
+.onInk:hover:not(:disabled) {
+  background: rgb(243 238 228 / 0.1);
+  border-color: rgb(243 238 228 / 0.4);
 }

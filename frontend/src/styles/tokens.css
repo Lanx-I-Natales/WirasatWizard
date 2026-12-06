@@ -26,6 +26,20 @@
   --color-accent-strong: #7d5f2e;    /* brass dark enough for text */
   --color-accent-soft: #f4ecdf;
 
+  /* ---- Ink (dark stage) and brass (ornament): the palette's darker half ---- */
+  --ink-950: #051816;
+  --ink-900: #0a2725;
+  --ink-800: #0f3d3a;
+  --ink-700: #175049;
+  --ink-line: rgb(201 165 107 / 0.22);   /* brass hairline on ink */
+  --brass-200: #ecdcb9;
+  --brass-300: #e0c48f;
+  --brass-400: #c9a56b;
+  --brass-500: #a8834a;
+  --on-ink: #f3eee4;
+  --on-ink-muted: rgb(243 238 228 / 0.74);
+  --on-ink-subtle: rgb(243 238 228 / 0.56);
+
   /* ---- Meaning ---- */
   --color-fixed: #2f6b4f;            /* fixed (Quranic) share */
   --color-fixed-soft: #e5f0e9;
@@ -52,6 +66,8 @@
   --text-2xl: 1.75rem;    /* 28px */
   --text-3xl: 2.25rem;    /* 36px */
   --text-display: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --text-section: clamp(2rem, 1.4rem + 2.2vw, 3.1rem);
 
   --leading-tight: 1.15;
   --leading-snug: 1.35;
@@ -83,22 +99,28 @@
   --shadow-xs: 0 1px 2px rgb(30 42 46 / 0.06);
   --shadow-sm: 0 1px 2px rgb(30 42 46 / 0.05), 0 2px 8px rgb(30 42 46 / 0.05);
   --shadow-md: 0 1px 3px rgb(30 42 46 / 0.05), 0 10px 30px rgb(30 42 46 / 0.08);
+  --shadow-lg: 0 2px 6px rgb(5 24 22 / 0.06), 0 24px 60px -12px rgb(5 24 22 / 0.22);
+  --shadow-glow: 0 0 0 1px rgb(201 165 107 / 0.35), 0 10px 30px -8px rgb(201 165 107 / 0.45);
   --ring-focus: 0 0 0 3px rgb(168 131 74 / 0.45);
 
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 150ms;
   --duration-base: 220ms;
+  --duration-slow: 700ms;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
 
   /* ---- Layout ---- */
   --content-max: 1280px;
+  --page-gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
   --inputs-width: 440px;
-  --header-height: 64px;
+  --header-height: 72px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-slow: 0ms;
   }
 }
