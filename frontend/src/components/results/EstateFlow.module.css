@@ -1,0 +1,103 @@
+.flow {
+  margin: 0;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.bar span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.row dd {
+  margin: 0;
+}
+
+.total {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-weight: var(--weight-semibold);
+}
+
+.total dt {
+  color: var(--color-text);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.bar span {
+  transition: flex-grow 600ms var(--ease-out);
+}
+
+.bar {
+  animation: barIn 900ms var(--ease-out) both;
+  transform-origin: left;
+}
+
+@keyframes barIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- On ink (the results summary card) ---- */
+.ink .bar {
+  height: 10px;
+}
+
+.ink .row dt {
+  color: var(--on-ink-muted);
+}
+
+.ink .row dd {
+  color: var(--on-ink);
+}
+
+.ink .total {
+  border-top-color: var(--ink-line);
+}
+
+.ink .total dt,
+.ink .total dd {
+  color: var(--brass-200);
+}
+
+@media print {
+  .ink .row dt,
+  .ink .row dd,
+  .ink .total dt,
+  .ink .total dd {
+    color: var(--color-text);
+  }
+}

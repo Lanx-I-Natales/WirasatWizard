@@ -1,0 +1,72 @@
+/*
+ * Printing: only the result, full width, with the case details on top and the
+ * scholar notice at the bottom. Elements opt in with data-print="hide" | "only" | "stack" | "full".
+ */
+[data-print='only'] {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff;
+    font-size: 11pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  [data-print='only'] {
+    display: block !important;
+  }
+
+  [data-print='stack'] {
+    display: block !important;
+  }
+
+  /* The results panel: no sticky position, no inner scrolling, no card frame. */
+  [data-print='full'] {
+    position: static !important;
+    display: block !important;
+    max-height: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  [data-print='full'] > * {
+    overflow: visible !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  [data-print='full'] > header {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  article,
+  figure,
+  table,
+  li {
+    break-inside: avoid;
+  }
+
+  h3 {
+    break-after: avoid;
+  }
+
+  footer {
+    margin-top: 8mm !important;
+    border: 0 !important;
+    background: none !important;
+  }
+}

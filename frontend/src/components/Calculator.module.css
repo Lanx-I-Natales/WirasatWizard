@@ -1,0 +1,34 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-8);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid rgb(201 165 107 / 0.45);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, var(--color-accent-soft), var(--color-surface));
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.toolbarActions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.compareError {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.compareError svg {
+  flex: none;
+  margin-top: 2px;
+}
